@@ -1,0 +1,246 @@
+[
+ {
+  "id": "sample-amethyst",
+  "name": "紫水晶手串",
+  "stone": "紫水晶",
+  "price": 1680,
+  "bead": "8 mm",
+  "sizes": [
+   "14 cm",
+   "15 cm",
+   "16 cm",
+   "17 cm",
+   "18 cm"
+  ],
+  "stock": 3,
+  "desc": "深淺不一的紫，珠子之間看得見光穿過去的樣子。主珠兩側配銀色隔片。",
+  "images": [
+   {
+    "src": "images/sample/amethyst.jpg",
+    "thumb": "images/sample/amethyst-s.jpg"
+   }
+  ],
+  "color": "#8a4fb0",
+  "el": "火",
+  "topics": [
+   "study",
+   "mind",
+   "people"
+  ],
+  "sample": true,
+  "created": "2026-12-24"
+ },
+ {
+  "id": "sample-rose",
+  "name": "粉晶手串",
+  "stone": "粉晶",
+  "price": 1280,
+  "bead": "9 mm",
+  "sizes": [
+   "14 cm",
+   "15 cm",
+   "16 cm",
+   "17 cm",
+   "18 cm"
+  ],
+  "stock": 5,
+  "desc": "霧面般的柔粉色，單戴溫柔，疊戴也不搶眼。主珠兩側配淡金隔片。",
+  "images": [
+   {
+    "src": "images/sample/rose.jpg",
+    "thumb": "images/sample/rose-s.jpg"
+   }
+  ],
+  "color": "#efb6c0",
+  "el": "火",
+  "topics": [
+   "love",
+   "people"
+  ],
+  "sample": true,
+  "created": "2026-12-24"
+ },
+ {
+  "id": "sample-clear",
+  "name": "白水晶手串",
+  "stone": "白水晶",
+  "price": 980,
+  "bead": "8 mm",
+  "sizes": [
+   "14 cm",
+   "15 cm",
+   "16 cm",
+   "17 cm",
+   "18 cm"
+  ],
+  "stock": 6,
+  "desc": "透明帶一點冰裂紋，光線好的時候會在桌上留下亮點。",
+  "images": [
+   {
+    "src": "images/sample/clear.jpg",
+    "thumb": "images/sample/clear-s.jpg"
+   }
+  ],
+  "color": "#dfe3ea",
+  "el": "金",
+  "topics": [
+   "mind",
+   "study",
+   "work"
+  ],
+  "sample": true,
+  "created": "2026-12-24"
+ },
+ {
+  "id": "sample-citrine",
+  "name": "黃水晶手串",
+  "stone": "黃水晶",
+  "price": 1880,
+  "bead": "8 mm",
+  "sizes": [
+   "14 cm",
+   "15 cm",
+   "16 cm",
+   "17 cm",
+   "18 cm"
+  ],
+  "stock": 2,
+  "desc": "從淺蜜色到琥珀色，暖調膚色戴起來特別好看。",
+  "images": [
+   {
+    "src": "images/sample/citrine.jpg",
+    "thumb": "images/sample/citrine-s.jpg"
+   }
+  ],
+  "color": "#eba63c",
+  "el": "土",
+  "topics": [
+   "wealth",
+   "work"
+  ],
+  "sample": true,
+  "created": "2026-12-24"
+ },
+ {
+  "id": "sample-aqua",
+  "name": "海藍寶手串",
+  "stone": "海藍寶",
+  "price": 2480,
+  "bead": "7 mm",
+  "sizes": [
+   "14 cm",
+   "15 cm",
+   "16 cm",
+   "17 cm",
+   "18 cm"
+  ],
+  "stock": 2,
+  "desc": "水藍色帶雲霧感，珠徑稍小，適合細手腕。",
+  "images": [
+   {
+    "src": "images/sample/aqua.jpg",
+    "thumb": "images/sample/aqua-s.jpg"
+   }
+  ],
+  "color": "#7fb9d6",
+  "el": "水",
+  "topics": [
+   "people",
+   "work",
+   "mind"
+  ],
+  "sample": true,
+  "created": "2026-12-24"
+ },
+ {
+  "id": "sample-phantom",
+  "name": "綠幽靈手串",
+  "stone": "綠幽靈",
+  "price": 2680,
+  "bead": "9 mm",
+  "sizes": [
+   "14 cm",
+   "15 cm",
+   "16 cm",
+   "17 cm",
+   "18 cm"
+  ],
+  "stock": 1,
+  "desc": "每一顆裡面的綠色包裹體都不同，像小小的苔景。",
+  "images": [
+   {
+    "src": "images/sample/phantom.jpg",
+    "thumb": "images/sample/phantom-s.jpg"
+   }
+  ],
+  "color": "#4d8459",
+  "el": "木",
+  "topics": [
+   "work",
+   "wealth"
+  ],
+  "sample": true,
+  "created": "2026-12-24"
+ },
+ {
+  "id": "sample-garnet",
+  "name": "石榴石手串",
+  "stone": "石榴石",
+  "price": 1480,
+  "bead": "6 mm",
+  "sizes": [
+   "14 cm",
+   "15 cm",
+   "16 cm",
+   "17 cm",
+   "18 cm"
+  ],
+  "stock": 4,
+  "desc": "酒紅色小珠，對著光才看得出紅。適合疊戴。",
+  "images": [
+   {
+    "src": "images/sample/garnet.jpg",
+    "thumb": "images/sample/garnet-s.jpg"
+   }
+  ],
+  "color": "#9d1b2c",
+  "el": "火",
+  "topics": [
+   "love",
+   "work",
+   "mind"
+  ],
+  "sample": true,
+  "created": "2026-12-24"
+ },
+ {
+  "id": "sample-moon",
+  "name": "月光石手串",
+  "stone": "月光石",
+  "price": 2180,
+  "bead": "7 mm",
+  "sizes": [
+   "14 cm",
+   "15 cm",
+   "16 cm",
+   "17 cm",
+   "18 cm"
+  ],
+  "stock": 3,
+  "desc": "乳白底色，轉到某個角度會浮出淡淡的藍。",
+  "images": [
+   {
+    "src": "images/sample/moon.jpg",
+    "thumb": "images/sample/moon-s.jpg"
+   }
+  ],
+  "color": "#d3dcee",
+  "el": "金",
+  "topics": [
+   "love",
+   "mind"
+  ],
+  "sample": true,
+  "created": "2026-12-24"
+ }
+]

@@ -1,0 +1,12 @@
+{
+  "name": "Jade",
+  "heading": "水晶手串",
+  "intro": "挑幾串喜歡的放進推車，填好地址就寄到你家。不知道選哪一串，可以抽三張塔羅，或用生日起一卦。",
+  "shippingFee": 80,
+  "freeShippingOver": 3000,
+  "payments": ["銀行轉帳", "貨到付款"],
+  "bankInfo": "",
+  "orderEndpoint": "",
+  "lineUrl": "",
+  "email": ""
+}
