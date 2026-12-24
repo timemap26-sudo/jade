@@ -9,6 +9,7 @@
   "payments": ["銀行轉帳"],
   "bankInfo": "",
   "orderEndpoint": "",
+  "card": "",
   "lineUrl": "",
   "email": ""
 }
