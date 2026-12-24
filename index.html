@@ -13,27 +13,22 @@
 <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cactus+Classical+Serif&family=Noto+Sans+TC:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Chiron+GoRound+TC:wght@400;500&display=swap">
 <link rel="stylesheet" href="assets/css/style.css">
 <script type="module" src="assets/js/app.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到主要內容</a>
 <header class="top">
-  <a class="mark" href="#/" data-store="name">Jade</a>
-  <nav aria-label="主選單">
-    <a href="#/shop">手串</a><a href="#/tarot">塔羅</a><a href="#/iching">易卦</a>
-  </nav>
-  <button class="cartbtn" id="cartbtn" type="button" aria-haspopup="dialog"><span id="ring"></span><span>推車</span><b id="count">0</b></button>
+  <a class="mark" id="mark" href="#/">Jade</a>
+  <nav id="mainnav" aria-label="Menu"></nav>
+  <span id="langbox"></span>
+  <button class="cartbtn" id="cartbtn" type="button" aria-haspopup="dialog"><span id="ring"></span><span id="cartword"></span><b id="count">0</b></button>
 </header>
-<main id="main" tabindex="-1"><p class="loading">載入中…</p></main>
-<footer class="foot">
-  <p class="mark" data-store="name">Jade</p>
-  <nav aria-label="頁尾"><a href="#/shop">全部手串</a><a href="#/tarot">塔羅占卜</a><a href="#/iching">易經八卦</a><a href="#/guide">手圍與保養</a><span id="contact"></span></nav>
-  <p class="fine">占卜與寶石寓意取自民俗文化，供參考與娛樂，不具醫療或投資效果。<a href="admin.html" rel="nofollow">店主後台</a></p>
-</footer>
+<main id="main" tabindex="-1"><p class="loading">✦</p></main>
+<footer class="foot" id="foot"></footer>
 <dialog id="cart" class="drawer" aria-labelledby="carth"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<noscript><p class="loading">這個商店需要開啟 JavaScript 才能使用。</p></noscript>
+<noscript><p class="loading">這個商店需要開啟 JavaScript 才能使用。Please enable JavaScript to use this shop.</p></noscript>
 </body>
 </html>

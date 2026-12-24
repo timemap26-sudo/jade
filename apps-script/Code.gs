@@ -13,9 +13,9 @@ function doPost(e) {
   try {
     var o = JSON.parse(e.postData.contents);
     if (o.website) return reply({ ok: true, id: o.id }); // 機器人才會填的隱藏欄位
-    if (!/^J\d{4}-[A-Z0-9]{6}$/.test(o.id || '')) return reply({ ok: false, error: '訂單編號不正確，請重新整理後再送一次。' });
-    if (!o.name || !/^0\d{8,9}$/.test(o.phone || '') || !o.address) return reply({ ok: false, error: '收件資料不完整，請檢查後再送一次。' });
-    if (!Array.isArray(o.items) || !o.items.length || o.items.length > 50) return reply({ ok: false, error: '推車內容不正確，請重新整理後再試。' });
+    if (!/^J\d{4}-[A-Z0-9]{6}$/.test(o.id || '')) return reply({ ok: false, code: 'cart', error: '訂單編號不正確，請重新整理後再送一次。' });
+    if (!o.name || !/^0\d{8,9}$/.test(o.phone || '') || !o.address) return reply({ ok: false, code: 'form', error: '收件資料不完整，請檢查後再送一次。' });
+    if (!Array.isArray(o.items) || !o.items.length || o.items.length > 50) return reply({ ok: false, code: 'cart', error: '推車內容不正確，請重新整理後再試。' });
 
     lock.waitLock(20000);
     var sheet = getSheet();
@@ -23,7 +23,7 @@ function doPost(e) {
     for (var i = 0; i < ids.length; i++) if (String(ids[i][0]) === o.id) return reply({ ok: true, id: o.id }); // 重送不重複建單
 
     var c = check(o);
-    if (c.error) return reply({ ok: false, error: c.error });
+    if (c.error) return reply({ ok: false, code: c.code, id: c.id, left: c.left, name: c.name, error: c.error });
     var items = o.items.map(function (x) { return cut(x.name, 80) + (x.size ? ' ' + cut(x.size, 20) : '') + ' × ' + Number(x.qty) + '（' + Number(x.price) + '）'; }).join('\n');
     sheet.appendRow([txt(o.id), new Date(), '待確認', txt(items), c.total, txt(cut(o.name, 40)), txt(o.phone), txt(cut(o.contact, 80)), txt(cut(o.zip, 6)), txt(cut(o.address, 200)), txt(cut(o.payment, 20)), txt(cut(o.note, 300)), txt(c.note)]);
     SpreadsheetApp.flush();
@@ -34,7 +34,7 @@ function doPost(e) {
     return reply({ ok: true, id: o.id });
   } catch (err) {
     console.error(err);
-    return reply({ ok: false, error: '系統忙線中，請稍後再送一次。' });
+    return reply({ ok: false, code: 'busy', error: '系統忙線中，請稍後再送一次。' });
   } finally { try { lock.releaseLock(); } catch (x) {} }
 }
 
@@ -48,10 +48,10 @@ function check(o) {
   var sub = 0, want = {}, sample = false;
   for (var i = 0; i < o.items.length; i++) {
     var x = o.items[i], q = Number(x.qty), p = products.filter(function (p) { return p.id === x.id; })[0];
-    if (!p || p.hidden) return { error: '「' + cut(x.name, 40) + '」已經下架，請從推車移除後再下單。' };
-    if (!(q > 0) || q !== Math.floor(q)) return { error: '商品數量不正確，請重新整理後再試。' };
+    if (!p || p.hidden) return { code: 'gone', id: x.id, name: cut(x.name, 40), error: '「' + cut(x.name, 40) + '」已經下架，請從推車移除後再下單。' };
+    if (!(q > 0) || q !== Math.floor(q)) return { code: 'cart', error: '商品數量不正確，請重新整理後再試。' };
     want[p.id] = (want[p.id] || 0) + q;
-    if (want[p.id] > p.stock) return { error: p.stock > 0 ? '「' + p.name + '」只剩 ' + p.stock + ' 件，請調整數量。' : '「' + p.name + '」剛剛售完了，請從推車移除後再下單。' };
+    if (want[p.id] > p.stock) return { code: p.stock > 0 ? 'short' : 'sold', id: p.id, left: p.stock, error: p.stock > 0 ? '「' + p.name + '」只剩 ' + p.stock + ' 件，請調整數量。' : '「' + p.name + '」剛剛售完了，請從推車移除後再下單。' };
     sub += p.price * q; if (p.sample) sample = true;
     x.name = p.name; x.price = p.price;
   }
