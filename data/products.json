@@ -13,7 +13,7 @@
    "18 cm"
   ],
   "stock": 3,
-  "desc": "深淺不一的紫，珠子之間看得見光穿過去的樣子。主珠兩側配銀色隔片。",
+  "desc": "深深淺淺的紫，像一串剛洗好的葡萄。陽光穿過珠子時，桌上會落下淡紫色的光點。主珠兩側配銀色隔片。",
   "images": [
    {
     "src": "images/sample/amethyst.jpg",
@@ -28,7 +28,9 @@
    "people"
   ],
   "sample": true,
-  "created": "2026-12-24"
+  "created": "2026-12-24",
+  "nameEn": "Amethyst bracelet",
+  "descEn": "Light and dark purples, like a bunch of freshly washed grapes. In the sun it drops little lilac lights on the table. Silver spacers hug the main bead."
  },
  {
   "id": "sample-rose",
@@ -44,7 +46,7 @@
    "18 cm"
   ],
   "stock": 5,
-  "desc": "霧面般的柔粉色，單戴溫柔，疊戴也不搶眼。主珠兩側配淡金隔片。",
+  "desc": "霧霧的粉，像被太陽曬暖的棉花糖。單戴溫柔，疊戴也不搶戲。主珠兩側配淡金隔片。",
   "images": [
    {
     "src": "images/sample/rose.jpg",
@@ -58,7 +60,9 @@
    "people"
   ],
   "sample": true,
-  "created": "2026-12-24"
+  "created": "2026-12-24",
+  "nameEn": "Rose quartz bracelet",
+  "descEn": "Misty pink, like marshmallow warmed by the sun. Gentle on its own and easy to stack. Pale gold spacers on both sides of the main bead."
  },
  {
   "id": "sample-clear",
@@ -74,7 +78,7 @@
    "18 cm"
   ],
   "stock": 6,
-  "desc": "透明帶一點冰裂紋，光線好的時候會在桌上留下亮點。",
+  "desc": "透明得像早晨的露珠，偶爾藏著一點冰裂紋。什麼顏色都能搭，是最好相處的一串。",
   "images": [
    {
     "src": "images/sample/clear.jpg",
@@ -89,7 +93,9 @@
    "work"
   ],
   "sample": true,
-  "created": "2026-12-24"
+  "created": "2026-12-24",
+  "nameEn": "Clear quartz bracelet",
+  "descEn": "Clear as morning dew, with a hint of ice inside. It goes with everything, the easiest bracelet to get along with."
  },
  {
   "id": "sample-citrine",
@@ -105,7 +111,7 @@
    "18 cm"
   ],
   "stock": 2,
-  "desc": "從淺蜜色到琥珀色，暖調膚色戴起來特別好看。",
+  "desc": "從蜂蜜色到琥珀色，把一小段午後戴在手上。暖調膚色戴起來特別好看。",
   "images": [
    {
     "src": "images/sample/citrine.jpg",
@@ -119,7 +125,9 @@
    "work"
   ],
   "sample": true,
-  "created": "2026-12-24"
+  "created": "2026-12-24",
+  "nameEn": "Citrine bracelet",
+  "descEn": "From honey to amber, a slice of afternoon for your wrist. Especially lovely on warm skin tones."
  },
  {
   "id": "sample-aqua",
@@ -135,7 +143,7 @@
    "18 cm"
   ],
   "stock": 2,
-  "desc": "水藍色帶雲霧感，珠徑稍小，適合細手腕。",
+  "desc": "水藍色裡飄著一點雲。珠子小小的，很適合細細的手腕。",
   "images": [
    {
     "src": "images/sample/aqua.jpg",
@@ -150,7 +158,9 @@
    "mind"
   ],
   "sample": true,
-  "created": "2026-12-24"
+  "created": "2026-12-24",
+  "nameEn": "Aquamarine bracelet",
+  "descEn": "Water blue with a wisp of cloud. The beads are small, a sweet fit for slim wrists."
  },
  {
   "id": "sample-phantom",
@@ -166,7 +176,7 @@
    "18 cm"
   ],
   "stock": 1,
-  "desc": "每一顆裡面的綠色包裹體都不同，像小小的苔景。",
+  "desc": "每一顆裡面都住著一座小森林，沒有兩顆長得一樣。",
   "images": [
    {
     "src": "images/sample/phantom.jpg",
@@ -180,7 +190,9 @@
    "wealth"
   ],
   "sample": true,
-  "created": "2026-12-24"
+  "created": "2026-12-24",
+  "nameEn": "Green phantom bracelet",
+  "descEn": "A tiny forest lives inside every bead, and no two look the same."
  },
  {
   "id": "sample-garnet",
@@ -196,7 +208,7 @@
    "18 cm"
   ],
   "stock": 4,
-  "desc": "酒紅色小珠，對著光才看得出紅。適合疊戴。",
+  "desc": "小小顆的酒紅色，對著光才會偷偷紅給你看。很適合疊戴。",
   "images": [
    {
     "src": "images/sample/garnet.jpg",
@@ -211,7 +223,9 @@
    "mind"
   ],
   "sample": true,
-  "created": "2026-12-24"
+  "created": "2026-12-24",
+  "nameEn": "Garnet bracelet",
+  "descEn": "Tiny wine-red beads that only show their blush against the light. Great for stacking."
  },
  {
   "id": "sample-moon",
@@ -227,7 +241,7 @@
    "18 cm"
   ],
   "stock": 3,
-  "desc": "乳白底色，轉到某個角度會浮出淡淡的藍。",
+  "desc": "奶白色的小月亮，轉到某個角度會浮出一抹淡藍。",
   "images": [
    {
     "src": "images/sample/moon.jpg",
@@ -241,6 +255,8 @@
    "mind"
   ],
   "sample": true,
-  "created": "2026-12-24"
+  "created": "2026-12-24",
+  "nameEn": "Moonstone bracelet",
+  "descEn": "Milky little moons that flash a soft blue when you turn your wrist."
  }
 ]

@@ -14,11 +14,11 @@ export function castHex({ yearZhi, month, day }, hour) {
   return { hex, move, changed: byBits(b.join('')), body, use, bodyEl: TRI[body].el, useEl: TRI[use].el };
 }
 export function relation(body, use) {
-  if (body === use) return ['比和', '內外同氣，做事容易得到呼應。'];
-  if (MOTHER[body] === use) return ['用生體', '外在環境會來滋養你，適合接受幫助。'];
-  if (MOTHER[use] === body) return ['體生用', '你習慣付出，記得替自己補充。'];
+  if (body === use) return ['很合拍', '你和環境頻率一樣，做什麼都容易得到回應。'];
+  if (MOTHER[body] === use) return ['被疼愛著', '身邊的人事物會來疼你，放心接受幫忙吧。'];
+  if (MOTHER[use] === body) return ['很愛付出', '你習慣一直付出，記得也幫自己充充電。'];
   const ke = { 木: '土', 土: '水', 水: '火', 火: '金', 金: '木' };
-  return ke[body] === use ? ['體剋用', '你能掌握局面，但會比較費力。'] : ['用剋體', '外在壓力較大，先穩住自己。'];
+  return ke[body] === use ? ['掌握得住', '你抓得住局面，只是會累一點，要記得休息。'] : ['有點壓力', '外面的壓力比較大，先抱抱自己、站穩腳步。'];
 }
 /** 需要 window.Solar（lunar-javascript） */
 export function readBirth(y, mo, d, hour) {
@@ -33,5 +33,5 @@ export function readBirth(y, mo, d, hour) {
   const min = Math.min(...Object.values(count));
   const weak = ELEMENTS.filter(x => count[x] === min);
   const secondary = weak.includes(primary) ? primary : weak.find(x => x !== cast.bodyEl) || weak[0];
-  return { lunarText: `農曆${l.getYearInGanZhi()}年${l.getMonthInChinese()}月${l.getDayInChinese()}`, pillars, count, min, weak, primary, secondary, ...cast };
+  return { lunar: { month: Math.abs(l.getMonth()), day: l.getDay(), leap: l.getMonth() < 0 }, lunarText: `農曆${l.getYearInGanZhi()}年${l.getMonthInChinese()}月${l.getDayInChinese()}`, pillars, count, min, weak, primary, secondary, ...cast };
 }

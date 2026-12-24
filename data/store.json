@@ -1,7 +1,9 @@
 {
   "name": "Jade",
   "heading": "水晶手串",
-  "intro": "挑幾串喜歡的放進推車，填好地址就寄到你家。不知道選哪一串，可以抽三張塔羅，或用生日起一卦。",
+  "headingEn": "Crystal bracelets",
+  "intro": "一顆一顆，都是會發光的小心情。挑幾串喜歡的放進小推車，我們寄到你家。選不出來？讓塔羅或生日幫你挑。",
+  "introEn": "Little beads, big feelings. Pick the ones you love and we'll send them to your door. Can't decide? Let the tarot or your birthday choose.",
   "shippingFee": 80,
   "freeShippingOver": 3000,
   "payments": ["銀行轉帳", "貨到付款"],

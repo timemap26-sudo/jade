@@ -1,4 +1,5 @@
-import { $, $$, esc, money, safeColor, copyText, toast } from './util.js';
+import { $, $$, esc, money, safeColor, copyText, toast, buddy } from './util.js';
+import { plain, setLang, initLang, picker, toHant } from './i18n.js';
 import { TOPICS, STONES, ELEMENTS } from './stones.js';
 import { REPO } from './config.js';
 const main = $('#main'), dlg = $('#edit'), API = `https://api.github.com/repos/${REPO.owner}/${REPO.repo}`, KEY = 'jade.token';
@@ -45,7 +46,7 @@ const imgUrl = p => p ? `https://raw.githubusercontent.com/${REPO.owner}/${REPO.
 
 /* ---------- 連接 ---------- */
 function connect(msg = '') {
-  $('#tabs').hidden = true;
+  $('#tabs').hidden = true; if (dlg.open) dlg.close();
   const url = `https://github.com/settings/personal-access-tokens/new?name=${encodeURIComponent('Jade 商店後台')}&target_name=${REPO.owner}&expires_in=365&contents=write`;
   main.innerHTML = `<h1>連接你的商店</h1><p>商品和照片存在你的 GitHub。第一次使用需要一把金鑰，之後這台裝置就能直接上架。</p>
   <ol class="steps"><li><a href="${url}" target="_blank" rel="noopener">開啟 GitHub 建立金鑰</a>，用 ${esc(REPO.owner)} 帳號登入。</li><li>Repository access 選「Only select repositories」，再選 <b>${esc(REPO.repo)}</b>。</li><li>Permissions 裡的 Contents 要是「Read and write」。</li><li>按 Generate token，複製 github_pat_ 開頭的文字，貼到下面。</li></ol>
@@ -75,12 +76,12 @@ function listView() {
   main.innerHTML = `<div class="bar"><h1>商品</h1><button class="btn" id="new" type="button">上架新手串</button></div>
   ${samples ? `<div class="state"><p>目前有 ${samples} 件示意商品。實品上架後，就可以把它們清掉。</p><button class="link" id="clear" type="button">刪除全部示意商品</button></div>` : ''}
   <ul class="rows">${products.map(p => `<li>${p.images[0] ? `<img src="${esc(imgUrl(p.images[0].thumb))}" alt="" loading="lazy">` : '<span class="noimg"></span>'}<div><h3>${esc(p.name)}</h3><p>${money(p.price)}　${p.stock > 0 ? `庫存 ${p.stock}` : '已售完'}${p.hidden ? '　已隱藏' : ''}${p.sample ? '　示意' : ''}</p></div>
-    <div class="acts"><button class="link" data-a="edit" data-id="${esc(p.id)}" type="button">編輯</button><button class="link" data-a="${p.stock > 0 ? 'sold' : 'edit'}" data-id="${esc(p.id)}" type="button">${p.stock > 0 ? '標為售完' : '補庫存'}</button><button class="link" data-a="del" data-id="${esc(p.id)}" type="button">刪除</button></div></li>`).join('') || '<li><span></span><p>還沒有商品，按「上架新手串」開始。</p></li>'}</ul>`;
+    <div class="acts"><button class="link" data-a="edit" data-id="${esc(p.id)}" type="button">編輯</button><button class="link" data-a="${p.stock > 0 ? 'sold' : 'edit'}" data-id="${esc(p.id)}" type="button">${p.stock > 0 ? '標為售完' : '補庫存'}</button><button class="link" data-a="del" data-id="${esc(p.id)}" type="button">刪除</button></div></li>`).join('') || `<li>${buddy('#e8a9bb', 'sleepy')}<p>還沒有商品，按「上架新手串」放上第一串吧。</p></li>`}</ul>`;
   $('#new').onclick = () => editor();
-  if ($('#clear')) $('#clear').onclick = async e => { if (confirm(`刪除 ${samples} 件示意商品？`) && await busy(e.target, '刪除中…', () => publish('刪除示意商品', { 'data/products.json': a => a.filter(p => !p.sample) }))) { toast(DONE); listView(); } };
+  if ($('#clear')) $('#clear').onclick = async e => { if (confirm(plain(`刪除 ${samples} 件示意商品？`)) && await busy(e.target, '刪除中…', () => publish('刪除示意商品', { 'data/products.json': a => a.filter(p => !p.sample) }))) { toast(DONE); listView(); } };
   $('.rows').onclick = async e => { const b = e.target.closest('[data-a]'); if (!b) return; const p = products.find(x => x.id === b.dataset.id); if (!p) return;
     if (b.dataset.a === 'edit') return editor(p);
-    if (b.dataset.a === 'del' && !confirm(`刪除「${p.name}」？照片也會一起刪掉。`)) return;
+    if (b.dataset.a === 'del' && !confirm(plain(`刪除「${p.name}」？照片也會一起刪掉。`))) return;
     const fn = b.dataset.a === 'del' ? a => a.filter(x => x.id !== p.id) : a => a.map(x => x.id === p.id ? { ...x, stock: 0 } : x);
     if (await busy(b, '處理中…', () => publish(`${b.dataset.a === 'del' ? '刪除' : '售完'}：${p.name}`, { 'data/products.json': fn }))) { toast(DONE); listView(); } };
 }
@@ -99,13 +100,16 @@ async function shrink(f) {
 function editor(p) {
   const v = p ? structuredClone(p) : { name: '', stone: '', price: '', bead: '', sizes: [], stock: 1, desc: '', images: [], color: '#8a7d8c', el: '', topics: [] }, shots = v.images.map(i => ({ ...i, view: imgUrl(i.thumb) }));
   let touched = !!p, dirty = false;
+  const en = async n => { try { const d = (await import('./en.js')).default; if (d[n] && $('#p-nameEn') && !$('#p-nameEn').value) $('#p-nameEn').value = `${d[n]} bracelet`; } catch { /* 選填，讀不到就算了 */ } };
   dlg.innerHTML = `<form id="pf"><div class="bar"><h2 id="edh" style="margin:0">${p ? '編輯手串' : '上架新手串'}</h2><button type="button" class="x" id="cx" aria-label="關閉">✕</button></div>
     <label class="drop" id="drop"><input type="file" id="files" accept="image/*" multiple><span>選照片或拍照<br><small>可一次選多張，第一張是封面</small></span></label><div class="shots" id="shots"></div>
     <label for="p-name"><span>名稱</span><input id="p-name" required maxlength="60" value="${esc(v.name)}" placeholder="例：紫水晶手串"></label>
     <div class="two"><label for="p-price"><span>售價（NT$）</span><input id="p-price" type="number" inputmode="numeric" min="1" max="9999999" step="1" required value="${esc(v.price)}"></label><label for="p-stock"><span>庫存數量</span><input id="p-stock" type="number" inputmode="numeric" min="0" max="9999" step="1" required value="${esc(v.stock)}"></label></div>
     <div class="two"><label for="p-stone"><span>寶石種類</span><input id="p-stone" list="stones" required maxlength="30" value="${esc(v.stone)}" placeholder="選擇或自行輸入"><datalist id="stones">${Object.keys(STONES).map(s => `<option>${s}</option>`).join('')}</datalist></label><label for="p-bead"><span>珠徑（選填）</span><input id="p-bead" maxlength="20" value="${esc(v.bead)}" placeholder="例：8 mm"></label></div>
     <label for="p-sizes"><span>可選手圍（選填）</span><input id="p-sizes" value="${esc((v.sizes || []).join('、'))}" placeholder="例：15 cm、16 cm、17 cm"><small>用頓號分開。留空就不讓買家選。</small></label>
-    <label for="p-desc"><span>說明（選填）</span><textarea id="p-desc" rows="4" maxlength="800">${esc(v.desc)}</textarea></label>
+    <label for="p-desc"><span>說明（選填）</span><textarea id="p-desc" rows="4" maxlength="800">${esc(v.desc)}</textarea><small>繁體、簡體都可以打，買家會看到自己選的字體。</small></label>
+    <label for="p-nameEn"><span>英文名稱（選填）</span><input id="p-nameEn" maxlength="80" value="${esc(v.nameEn)}" placeholder="Amethyst bracelet"></label>
+    <label for="p-descEn"><span>英文說明（選填）</span><textarea id="p-descEn" rows="3" maxlength="1200">${esc(v.descEn)}</textarea><small>沒填的話，英文版會顯示中文。</small></label>
     <fieldset style="margin:0"><legend>占卜推薦</legend><small>選了常見寶石會自動帶入，也可以自己改。</small><div class="ticks">${Object.entries(TOPICS).map(([k, t]) => `<label><input type="checkbox" name="tp" value="${k}" ${v.topics?.includes(k) ? 'checked' : ''}>${t}</label>`).join('')}</div></fieldset>
     <div class="two"><label for="p-el"><span>五行</span><select id="p-el"><option value="">不指定</option>${ELEMENTS.map(x => `<option ${x === v.el ? 'selected' : ''}>${x}</option>`).join('')}</select></label><label for="p-color"><span>推車珠子的顏色</span><input id="p-color" type="color" value="${safeColor(v.color)}"></label></div>
     <label class="tick"><input type="checkbox" id="p-hidden" ${v.hidden ? 'checked' : ''}> 先隱藏，不顯示在商店</label>
@@ -116,9 +120,10 @@ function editor(p) {
   $('#drop').ondragover = e => { e.preventDefault(); $('#drop').classList.add('over'); }; $('#drop').ondragleave = () => $('#drop').classList.remove('over');
   $('#drop').ondrop = e => { e.preventDefault(); $('#drop').classList.remove('over'); take([...e.dataTransfer.files].filter(f => f.type.startsWith('image/'))); };
   $('#shots').onclick = e => { const b = e.target.closest('button'); if (!b) return; dirty = true; if (b.dataset.rm) shots.splice(+b.dataset.rm, 1); else shots.unshift(shots.splice(+b.dataset.first, 1)[0]); paint(); };
-  $('#p-stone').onchange = e => { const s = STONES[e.target.value.trim()]; if (!s) return; $('#p-el').value = s.el; $('#p-color').value = s.color; touched = true; $$('[name=tp]').forEach(c => { c.checked = s.topics.includes(c.value); }); };
+  const stoneOf = async x => STONES[x] ? x : (await toHant([x]))[0]; // 簡體輸入也認得
+  $('#p-stone').onchange = async e => { const box = e.target, x = box.value.trim(), n = await stoneOf(x), s = STONES[n]; if (!s || !box.isConnected || box.value.trim() !== x) return; box.value = n; if (!$('#p-nameEn').value) en(n); $('#p-el').value = s.el; $('#p-color').value = s.color; touched = true; $$('[name=tp]').forEach(c => { c.checked = s.topics.includes(c.value); }); };
   $('#pf').oninput = () => { dirty = true; };
-  const close = () => { if (!dirty || confirm('還沒儲存，要放棄修改嗎？')) dlg.close(); };
+  const close = () => { if (!dirty || confirm(plain('還沒儲存，要放棄修改嗎？'))) dlg.close(); };
   $('#cx').onclick = $('#cx2').onclick = close; dlg.oncancel = e => { e.preventDefault(); close(); };
   $('#pf').onsubmit = async e => {
     e.preventDefault(); const err = m => { $('#perr').textContent = m; }; err('');
@@ -126,7 +131,9 @@ function editor(p) {
     const id = p?.id || 'p' + Date.now().toString(36), up = [], images = shots.map(s => { if (s.src) return { src: s.src, thumb: s.thumb };
       const k = `images/p/${id}-${crypto.getRandomValues(new Uint32Array(1))[0].toString(36)}`; up.push({ path: k + '.jpg', b64: s.big.split(',')[1] }, { path: k + '-s.jpg', b64: s.small.split(',')[1] }); return { src: k + '.jpg', thumb: k + '-s.jpg' }; });
     const now = new Date(), item = { id, name: $('#p-name').value.trim(), stone: $('#p-stone').value.trim(), price: +$('#p-price').value, bead: $('#p-bead').value.trim(), sizes: [...new Set($('#p-sizes').value.split(/[、,，;；\n]+/).map(s => s.trim()).filter(Boolean))], stock: +$('#p-stock').value, desc: $('#p-desc').value.trim(), images, color: $('#p-color').value, el: $('#p-el').value, topics: $$('[name=tp]:checked').map(c => c.value), created: p?.created || now.toISOString() };
-    if (!item.name) return err('請填名稱'); if ($('#p-hidden').checked) item.hidden = true;
+    if (!item.name) return err('請填名稱');
+    for (const k of ['nameEn', 'descEn']) { const x = $('#p-' + k).value.trim(); if (x) item[k] = x; }
+    [item.name, item.stone, item.bead, item.desc, ...item.sizes] = await toHant([item.name, item.stone, item.bead, item.desc, ...item.sizes]); if ($('#p-hidden').checked) item.hidden = true;
     // 示意商品換上自己的照片後，就不再標示為示意
     if (p?.sample && images.some(i => i.src.startsWith('images/sample/'))) item.sample = true;
     if (await busy($('#psave'), up.length ? '上傳照片中…' : '儲存中…', () => publish(`${p ? '更新' : '上架'}：${item.name}`, { 'data/products.json': a => a.some(x => x.id === id) ? a.map(x => x.id === id ? item : x) : [item, ...a] }, up))) { dlg.close(); toast(DONE); listView(); }
@@ -153,7 +160,9 @@ function ordersView() {
 function settingsView() {
   const f = (k, l, a = '', h = '') => `<label for="s-${k}"><span>${l}</span><input id="s-${k}" value="${esc(store[k])}" ${a}>${h ? `<small>${h}</small>` : ''}</label>`;
   main.innerHTML = `<h1>設定</h1><form id="sf"><div class="two">${f('name', '店名', 'required maxlength="20"')}${f('heading', '首頁大標', 'required maxlength="6"', '直排顯示，最多 6 個字')}</div>
+  ${f('headingEn', '首頁大標（英文）', 'maxlength="40"')}
   <label for="s-intro"><span>首頁介紹</span><textarea id="s-intro" rows="3" maxlength="160">${esc(store.intro)}</textarea></label>
+  <label for="s-introEn"><span>首頁介紹（英文）</span><textarea id="s-introEn" rows="3" maxlength="320">${esc(store.introEn)}</textarea></label>
   <div class="two">${f('shippingFee', '運費（NT$）', 'type="number" inputmode="numeric" min="0" required')}${f('freeShippingOver', '滿多少免運（NT$）', 'type="number" inputmode="numeric" min="0" required', '填 0 代表不提供免運')}</div>
   <label for="s-pay"><span>付款方式</span><input id="s-pay" required value="${esc(store.payments.join('、'))}"><small>用頓號分開。網站本身不收款，付款由你和買家完成。</small></label>
   <label for="s-bankInfo"><span>匯款資料（選填）</span><textarea id="s-bankInfo" rows="3" placeholder="銀行、分行、帳號、戶名">${esc(store.bankInfo)}</textarea><small>買家選銀行轉帳並完成下單後會看到。這段文字存在公開的 GitHub，任何人都查得到；不想公開就留空，改為個別通知。</small></label>
@@ -162,9 +171,13 @@ function settingsView() {
   $('#sf').onsubmit = async e => { e.preventDefault(); const g = k => $('#s-' + k).value.trim(), pay = g('pay').split(/[、,，]+/).map(s => s.trim()).filter(Boolean);
     if (g('lineUrl') && !g('lineUrl').startsWith('https://')) return toast('LINE 連結要以 https:// 開頭');
     if (!pay.length) return toast('請至少填一種付款方式');
-    const nv = { name: g('name'), heading: g('heading'), intro: g('intro'), shippingFee: +g('shippingFee'), freeShippingOver: +g('freeShippingOver'), payments: pay, bankInfo: g('bankInfo'), lineUrl: g('lineUrl'), email: g('email') };
+    const nv = { name: g('name'), heading: g('heading'), intro: g('intro'), headingEn: g('headingEn'), introEn: g('introEn'), shippingFee: +g('shippingFee'), freeShippingOver: +g('freeShippingOver'), payments: pay, bankInfo: g('bankInfo'), lineUrl: g('lineUrl'), email: g('email') };
+    [nv.name, nv.heading, nv.intro, ...nv.payments] = await toHant([nv.name, nv.heading, nv.intro, ...pay]);
     if (await busy($('#sf .btn'), '儲存中…', () => publish('更新商店設定', { 'data/store.json': s => ({ ...s, ...nv }) }))) toast(DONE); };
   $('#out').onclick = () => { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); token = ''; connect(); };
 }
 addEventListener('hashchange', view);
+await initLang(['hant', 'hans']);
+$('#langbox').innerHTML = picker(['hant', 'hans']);
+$('#lang').onchange = async e => { try { await setLang(e.target.value); } catch { toast('語言檔沒有載入成功，請再試一次'); } view(); };
 if (token) start().catch(e => { if (e.status === 401) { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); token = ''; } connect(explain(e)); }); else connect();

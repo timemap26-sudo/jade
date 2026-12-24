@@ -23,10 +23,16 @@
 | `data/products.json`、`data/store.json` | 商品與商店設定，由後台寫入。這個儲存庫是公開的，不要放買家資料 |
 | `images/p/` | 後台上傳的照片 |
 | `images/sample/` | 示意商品圖，電腦繪製，可從後台一鍵刪除 |
-| `assets/js/stones.js` | 寶石字典（五行、寓意） |
+| `assets/js/stones.js` | 寶石字典（五行、寓意、小名） |
+| `assets/js/i18n.js` | 語言切換：繁體寫在程式裡，簡體即時轉換 |
+| `assets/js/en.js` | 英文文案（中文原文 → 英文）；改了中文文案，這裡的對應也要一起改 |
 | `assets/js/tarot-data.js`、`iching-data.js` | 牌義與卦義 |
 | `apps-script/Code.gs` | 收單程式，貼到 Google Apps Script 使用 |
 
 純靜態網站，不需要編譯。本機預覽：`python3 -m http.server`。
 
-第三方：[lunar-javascript](https://github.com/6tail/lunar-javascript)（MIT）、郵遞區號取自 twzipcode-data（MIT）。
+第三方：[lunar-javascript](https://github.com/6tail/lunar-javascript)（MIT）、郵遞區號取自 twzipcode-data（MIT）、簡繁轉換 [opencc-js](https://github.com/nk2028/opencc-js)（MIT）。
+
+## 語言
+
+頁首可切換繁體、簡體、英文，也可以用網址指定：`?lang=hant`、`?lang=hans`、`?lang=en`。商品的英文名稱和說明在後台填，沒填就顯示中文。訂單內容固定用繁體中文寄給店家。
