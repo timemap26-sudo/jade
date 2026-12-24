@@ -1,1 +1,32 @@
-# jade
+# Jade 水晶手串
+
+水晶手串網路商店，部署在 GitHub Pages：<https://timemap26-sudo.github.io/jade/>
+
+- 商店：商品瀏覽、推車、填地址下單
+- 塔羅：選主題、問題與時間，抽三張牌，推薦寶石與店內手串
+- 易卦：輸入生日，以梅花易數起卦並計算五行，推薦寶石與店內手串
+- 店主後台：<https://timemap26-sudo.github.io/jade/admin.html>
+
+## 開店前要做的兩件事
+
+1. **連接後台**：打開後台，照畫面建立一把只限 `jade` 的 GitHub 金鑰，之後就能上傳照片、標價。
+2. **開通收單**：後台「收單」頁有步驟。訂單會寫進你自己的 Google 試算表並寄信通知。也可以先在「設定」填 LINE 或 Email，由買家把訂單傳給你。
+
+沒有開通收單前，結帳頁會明白告訴買家訂單不會送出。
+
+網站不處理線上刷卡，付款由店主與買家以轉帳或貨到付款完成。訂單成立後庫存不會自動扣除，售出後請在後台改庫存。
+
+## 檔案
+
+| 位置 | 內容 |
+| --- | --- |
+| `data/products.json`、`data/store.json` | 商品與商店設定，由後台寫入。這個儲存庫是公開的，不要放買家資料 |
+| `images/p/` | 後台上傳的照片 |
+| `images/sample/` | 示意商品圖，電腦繪製，可從後台一鍵刪除 |
+| `assets/js/stones.js` | 寶石字典（五行、寓意） |
+| `assets/js/tarot-data.js`、`iching-data.js` | 牌義與卦義 |
+| `apps-script/Code.gs` | 收單程式，貼到 Google Apps Script 使用 |
+
+純靜態網站，不需要編譯。本機預覽：`python3 -m http.server`。
+
+第三方：[lunar-javascript](https://github.com/6tail/lunar-javascript)（MIT）、郵遞區號取自 twzipcode-data（MIT）。
