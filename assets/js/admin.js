@@ -104,7 +104,7 @@ function editor(p) {
   dlg.innerHTML = `<form id="pf"><div class="bar"><h2 id="edh" style="margin:0">${p ? '編輯手串' : '上架新手串'}</h2><button type="button" class="x" id="cx" aria-label="關閉">✕</button></div>
     <label class="drop" id="drop"><input type="file" id="files" accept="image/*" multiple><span>選照片或拍照<br><small>可一次選多張，第一張是封面</small></span></label><div class="shots" id="shots"></div>
     <label for="p-name"><span>名稱</span><input id="p-name" required maxlength="60" value="${esc(v.name)}" placeholder="例：紫水晶手串"></label>
-    <div class="two"><label for="p-price"><span>售價（NT$）</span><input id="p-price" type="number" inputmode="numeric" min="1" max="9999999" step="1" required value="${esc(v.price)}"></label><label for="p-stock"><span>庫存數量</span><input id="p-stock" type="number" inputmode="numeric" min="0" max="9999" step="1" required value="${esc(v.stock)}"></label></div>
+    <div class="two"><label for="p-price"><span>售價（美金 US$）</span><input id="p-price" type="number" inputmode="decimal" min="0.01" max="999999" step="0.01" required value="${esc(v.price)}"></label><label for="p-stock"><span>庫存數量</span><input id="p-stock" type="number" inputmode="numeric" min="0" max="9999" step="1" required value="${esc(v.stock)}"></label></div>
     <div class="two"><label for="p-stone"><span>寶石種類</span><input id="p-stone" list="stones" required maxlength="30" value="${esc(v.stone)}" placeholder="選擇或自行輸入"><datalist id="stones">${Object.keys(STONES).map(s => `<option>${s}</option>`).join('')}</datalist></label><label for="p-bead"><span>珠徑（選填）</span><input id="p-bead" maxlength="20" value="${esc(v.bead)}" placeholder="例：8 mm"></label></div>
     <label for="p-sizes"><span>可選手圍（選填）</span><input id="p-sizes" value="${esc((v.sizes || []).join('、'))}" placeholder="例：15 cm、16 cm、17 cm"><small>用頓號分開。留空就不讓買家選。</small></label>
     <label for="p-desc"><span>說明（選填）</span><textarea id="p-desc" rows="4" maxlength="800">${esc(v.desc)}</textarea><small>繁體、簡體都可以打，買家會看到自己選的字體。</small></label>
@@ -163,7 +163,7 @@ function settingsView() {
   ${f('headingEn', '首頁大標（英文）', 'maxlength="40"')}
   <label for="s-intro"><span>首頁介紹</span><textarea id="s-intro" rows="3" maxlength="160">${esc(store.intro)}</textarea></label>
   <label for="s-introEn"><span>首頁介紹（英文）</span><textarea id="s-introEn" rows="3" maxlength="320">${esc(store.introEn)}</textarea></label>
-  <div class="two">${f('shippingFee', '運費（NT$）', 'type="number" inputmode="numeric" min="0" required')}${f('freeShippingOver', '滿多少免運（NT$）', 'type="number" inputmode="numeric" min="0" required', '填 0 代表不提供免運')}</div>
+  <div class="two">${f('shippingFee', '海外運費（美金 US$）', 'type="number" inputmode="decimal" min="0" step="0.01" required', '所有國家同一個價格')}${f('freeShippingOver', '滿多少免運（美金 US$）', 'type="number" inputmode="decimal" min="0" step="0.01" required', '填 0 代表不提供免運')}</div>
   <label for="s-pay"><span>付款方式</span><input id="s-pay" required value="${esc(store.payments.join('、'))}"><small>用頓號分開。網站本身不收款，付款由你和買家完成。</small></label>
   <label for="s-bankInfo"><span>匯款資料（選填）</span><textarea id="s-bankInfo" rows="3" placeholder="銀行、分行、帳號、戶名">${esc(store.bankInfo)}</textarea><small>買家選銀行轉帳並完成下單後會看到。這段文字存在公開的 GitHub，任何人都查得到；不想公開就留空，改為個別通知。</small></label>
   <div class="two">${f('lineUrl', 'LINE 連結（選填）', 'type="url" placeholder="https://line.me/ti/p/…"', '會公開顯示在頁尾')}${f('email', 'Email（選填）', 'type="email"', '會公開顯示在頁尾')}</div>

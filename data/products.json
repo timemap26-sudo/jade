@@ -3,7 +3,7 @@
   "id": "sample-amethyst",
   "name": "紫水晶手串",
   "stone": "紫水晶",
-  "price": 1680,
+  "price": 53,
   "bead": "8 mm",
   "sizes": [
    "14 cm",
@@ -36,7 +36,7 @@
   "id": "sample-rose",
   "name": "粉晶手串",
   "stone": "粉晶",
-  "price": 1280,
+  "price": 40,
   "bead": "9 mm",
   "sizes": [
    "14 cm",
@@ -68,7 +68,7 @@
   "id": "sample-clear",
   "name": "白水晶手串",
   "stone": "白水晶",
-  "price": 980,
+  "price": 31,
   "bead": "8 mm",
   "sizes": [
    "14 cm",
@@ -101,7 +101,7 @@
   "id": "sample-citrine",
   "name": "黃水晶手串",
   "stone": "黃水晶",
-  "price": 1880,
+  "price": 59,
   "bead": "8 mm",
   "sizes": [
    "14 cm",
@@ -133,7 +133,7 @@
   "id": "sample-aqua",
   "name": "海藍寶手串",
   "stone": "海藍寶",
-  "price": 2480,
+  "price": 78,
   "bead": "7 mm",
   "sizes": [
    "14 cm",
@@ -166,7 +166,7 @@
   "id": "sample-phantom",
   "name": "綠幽靈手串",
   "stone": "綠幽靈",
-  "price": 2680,
+  "price": 84,
   "bead": "9 mm",
   "sizes": [
    "14 cm",
@@ -198,7 +198,7 @@
   "id": "sample-garnet",
   "name": "石榴石手串",
   "stone": "石榴石",
-  "price": 1480,
+  "price": 46,
   "bead": "6 mm",
   "sizes": [
    "14 cm",
@@ -231,7 +231,7 @@
   "id": "sample-moon",
   "name": "月光石手串",
   "stone": "月光石",
-  "price": 2180,
+  "price": 68,
   "bead": "7 mm",
   "sizes": [
    "14 cm",

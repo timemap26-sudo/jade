@@ -1,7 +1,9 @@
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-export const money = n => 'NT$ ' + Number(n || 0).toLocaleString('zh-TW');
+/** 金額一律是美金；四捨五入到分，避免小數相加的誤差 */
+export const cents = n => Math.round((Number(n) || 0) * 100) / 100;
+export const money = n => { const v = cents(n); return 'US$' + v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
 export const safeColor = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#8a7d8c';
 export const safeUrl = u => /^(https:\/\/|images\/)/.test(u || '') ? u : '';
 export const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };

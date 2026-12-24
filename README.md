@@ -2,7 +2,7 @@
 
 水晶手串網路商店，部署在 GitHub Pages：<https://timemap26-sudo.github.io/jade/>
 
-- 商店：商品瀏覽、推車、填地址下單
+- 商店：商品瀏覽、推車、填地址下單，美金計價，只寄海外
 - 塔羅：選主題、問題與時間，抽三張牌，推薦寶石與店內手串
 - 易卦：輸入生日，以梅花易數起卦並計算五行，推薦寶石與店內手串
 - 店主後台：<https://timemap26-sudo.github.io/jade/admin.html>
@@ -14,7 +14,9 @@
 
 沒有開通收單前，結帳頁會明白告訴買家訂單不會送出。
 
-網站不處理線上刷卡，付款由店主與買家以轉帳或貨到付款完成。訂單成立後庫存不會自動扣除，售出後請在後台改庫存。
+所有金額都是美金（US$），可以有小數。運費是所有國家同一個價格，在後台「設定」修改。
+
+網站目前還不能線上刷卡，付款由店主與買家以轉帳完成；選定金流商後才會接上。訂單成立後庫存不會自動扣除，售出後請在後台改庫存。
 
 ## 檔案
 
@@ -24,6 +26,7 @@
 | `images/p/` | 後台上傳的照片 |
 | `images/sample/` | 示意商品圖，電腦繪製，可從後台一鍵刪除 |
 | `assets/js/stones.js` | 寶石字典（五行、寓意、小名） |
+| `assets/js/countries.js` | 可寄送的國家與地區 |
 | `assets/js/i18n.js` | 語言切換：繁體寫在程式裡，簡體即時轉換 |
 | `assets/js/en.js` | 英文文案（中文原文 → 英文）；改了中文文案，這裡的對應也要一起改 |
 | `assets/js/tarot-data.js`、`iching-data.js` | 牌義與卦義 |
@@ -31,7 +34,7 @@
 
 純靜態網站，不需要編譯。本機預覽：`python3 -m http.server`。
 
-第三方：[lunar-javascript](https://github.com/6tail/lunar-javascript)（MIT）、郵遞區號取自 twzipcode-data（MIT）、簡繁轉換 [opencc-js](https://github.com/nk2028/opencc-js)（MIT）。
+第三方：[lunar-javascript](https://github.com/6tail/lunar-javascript)（MIT）、簡繁轉換 [opencc-js](https://github.com/nk2028/opencc-js)（MIT）。
 
 ## 語言
 

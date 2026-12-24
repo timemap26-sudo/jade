@@ -4,7 +4,7 @@
  *      執行身分選「我」、存取權選「所有人」。把得到的網址貼到網站後台的「收單」。
  */
 var SITE = 'https://timemap26-sudo.github.io/jade/';
-var HEAD = ['訂單編號', '時間', '狀態', '商品', '合計', '收件人', '電話', 'LINE／Email', '郵遞區號', '地址', '付款方式', '備註', '核對'];
+var HEAD = ['訂單編號', '時間', '狀態', '商品', '合計（US$）', '收件人', '電話', 'Email', '地址', '郵遞區號', '國家', '付款方式', '備註', '核對'];
 
 function doGet() { return reply({ ok: true, service: 'jade-orders' }); }
 
@@ -14,7 +14,7 @@ function doPost(e) {
     var o = JSON.parse(e.postData.contents);
     if (o.website) return reply({ ok: true, id: o.id }); // 機器人才會填的隱藏欄位
     if (!/^J\d{4}-[A-Z0-9]{6}$/.test(o.id || '')) return reply({ ok: false, code: 'cart', error: '訂單編號不正確，請重新整理後再送一次。' });
-    if (!o.name || !/^0\d{8,9}$/.test(o.phone || '') || !o.address) return reply({ ok: false, code: 'form', error: '收件資料不完整，請檢查後再送一次。' });
+    if (!o.name || !/^\+[1-9]\d{6,14}$/.test(o.phone || '') || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.contact || '') || !o.address || !o.country) return reply({ ok: false, code: 'form', error: '收件資料不完整，請檢查後再送一次。' });
     if (!Array.isArray(o.items) || !o.items.length || o.items.length > 50) return reply({ ok: false, code: 'cart', error: '推車內容不正確，請重新整理後再試。' });
 
     lock.waitLock(20000);
@@ -24,12 +24,12 @@ function doPost(e) {
 
     var c = check(o);
     if (c.error) return reply({ ok: false, code: c.code, id: c.id, left: c.left, name: c.name, error: c.error });
-    var items = o.items.map(function (x) { return cut(x.name, 80) + (x.size ? ' ' + cut(x.size, 20) : '') + ' × ' + Number(x.qty) + '（' + Number(x.price) + '）'; }).join('\n');
-    sheet.appendRow([txt(o.id), new Date(), '待確認', txt(items), c.total, txt(cut(o.name, 40)), txt(o.phone), txt(cut(o.contact, 80)), txt(cut(o.zip, 6)), txt(cut(o.address, 200)), txt(cut(o.payment, 20)), txt(cut(o.note, 300)), txt(c.note)]);
+    var items = o.items.map(function (x) { return cut(x.name, 80) + (x.size ? ' ' + cut(x.size, 20) : '') + ' × ' + Number(x.qty) + '（US$' + Number(x.price) + '）'; }).join('\n');
+    sheet.appendRow([txt(o.id), new Date(), '待確認', txt(items), c.total, txt(cut(o.name, 40)), txt(o.phone), txt(cut(o.contact, 80)), txt(cut(o.address, 330)), txt(cut(o.zip, 12)), txt(cut(o.country, 60)), txt(cut(o.payment, 20)), txt(cut(o.note, 300)), txt(c.note)]);
     SpreadsheetApp.flush();
     try {
-      MailApp.sendEmail(Session.getEffectiveUser().getEmail(), '新訂單 ' + o.id + '　NT$ ' + c.total,
-        [items, '', '合計 NT$ ' + c.total + '（含運費 ' + c.shipping + '）', c.note, '', '收件人 ' + cut(o.name, 40), '電話 ' + o.phone, '聯絡 ' + cut(o.contact, 80), '地址 ' + cut(o.zip, 6) + ' ' + cut(o.address, 200), '付款 ' + cut(o.payment, 20), '備註 ' + cut(o.note, 300), '', SpreadsheetApp.getActiveSpreadsheet().getUrl()].join('\n'));
+      MailApp.sendEmail(Session.getEffectiveUser().getEmail(), '新訂單 ' + o.id + '　US$' + c.total,
+        [items, '', '合計 US$' + c.total + '（含運費 US$' + c.shipping + '）', c.note, '', '收件人 ' + cut(o.name, 40), '電話 ' + o.phone, 'Email ' + cut(o.contact, 80), '地址 ' + cut(o.address, 330), '郵遞區號 ' + cut(o.zip, 12), '國家 ' + cut(o.country, 60), '付款 ' + cut(o.payment, 20), '備註 ' + cut(o.note, 300), '', SpreadsheetApp.getActiveSpreadsheet().getUrl()].join('\n'));
     } catch (err) { console.error(err); } // 信寄不出去時，訂單仍在試算表
     return reply({ ok: true, id: o.id });
   } catch (err) {
@@ -55,8 +55,9 @@ function check(o) {
     sub += p.price * q; if (p.sample) sample = true;
     x.name = p.name; x.price = p.price;
   }
-  var ship = store.freeShippingOver > 0 && sub >= store.freeShippingOver ? 0 : Number(store.shippingFee) || 0, total = sub + ship;
-  var note = total === Number(o.total) ? '金額相符' : '⚠ 買家看到的金額是 ' + (Number(o.total) || 0) + '，出貨前請先確認';
+  sub = cents(sub);
+  var ship = store.freeShippingOver > 0 && sub >= store.freeShippingOver ? 0 : Number(store.shippingFee) || 0, total = cents(sub + ship);
+  var note = total === Number(o.total) ? '金額相符' : '⚠ 買家看到的金額是 US$' + (Number(o.total) || 0) + '，出貨前請先確認';
   return { total: total, shipping: ship, note: (sample ? '⚠ 含示意商品；' : '') + note };
 }
 
@@ -65,6 +66,7 @@ function getSheet() {
   if (!s) { s = ss.insertSheet('訂單'); s.appendRow(HEAD); s.setFrozenRows(1); }
   return s;
 }
+function cents(n) { return Math.round(n * 100) / 100; } // 美金算到分
 function cut(v, n) { return String(v == null ? '' : v).slice(0, n); }
 function txt(v) { return "'" + v; } // 一律存成文字，保留電話開頭的 0，也避免被當成公式
 function reply(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
