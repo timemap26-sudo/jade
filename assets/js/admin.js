@@ -104,7 +104,7 @@ function editor(p) {
   dlg.innerHTML = `<form id="pf"><div class="bar"><h2 id="edh" style="margin:0">${p ? '編輯手串' : '上架新手串'}</h2><button type="button" class="x" id="cx" aria-label="關閉">✕</button></div>
     <label class="drop" id="drop"><input type="file" id="files" accept="image/*" multiple><span>選照片或拍照<br><small>可一次選多張，第一張是封面</small></span></label><div class="shots" id="shots"></div>
     <label for="p-name"><span>名稱</span><input id="p-name" required maxlength="60" value="${esc(v.name)}" placeholder="例：紫水晶手串"></label>
-    <div class="two"><label for="p-price"><span>售價（NT$）</span><input id="p-price" type="number" inputmode="numeric" min="1" max="9999999" step="1" required value="${esc(v.price)}"></label><label for="p-stock"><span>庫存數量</span><input id="p-stock" type="number" inputmode="numeric" min="0" max="9999" step="1" required value="${esc(v.stock)}"></label></div>
+    <div class="two"><label for="p-price"><span>售價（美金 US$）</span><input id="p-price" type="number" inputmode="decimal" min="0.01" max="999999" step="0.01" required value="${esc(v.price)}"></label><label for="p-stock"><span>庫存數量</span><input id="p-stock" type="number" inputmode="numeric" min="0" max="9999" step="1" required value="${esc(v.stock)}"></label></div>
     <div class="two"><label for="p-stone"><span>寶石種類</span><input id="p-stone" list="stones" required maxlength="30" value="${esc(v.stone)}" placeholder="選擇或自行輸入"><datalist id="stones">${Object.keys(STONES).map(s => `<option>${s}</option>`).join('')}</datalist></label><label for="p-bead"><span>珠徑（選填）</span><input id="p-bead" maxlength="20" value="${esc(v.bead)}" placeholder="例：8 mm"></label></div>
     <label for="p-sizes"><span>可選手圍（選填）</span><input id="p-sizes" value="${esc((v.sizes || []).join('、'))}" placeholder="例：15 cm、16 cm、17 cm"><small>用頓號分開。留空就不讓買家選。</small></label>
     <label for="p-desc"><span>說明（選填）</span><textarea id="p-desc" rows="4" maxlength="800">${esc(v.desc)}</textarea><small>繁體、簡體都可以打，買家會看到自己選的字體。</small></label>
@@ -142,18 +142,31 @@ function editor(p) {
 }
 
 /* ---------- 收單 ---------- */
+const CARD_STATE = { '': '還沒開通刷卡，結帳頁不會出現信用卡。', error: 'PayPal 的金鑰不能用，結帳頁先不顯示信用卡。請檢查 Client ID、Secret，以及 PAYPAL_ENV 是否對應 sandbox 或 live。', sandbox: '測試模式：結帳頁會出現信用卡，但不會真的扣款。', live: '正式收款中：買家可以刷信用卡付款。' };
+/** 問收單程式目前的狀態 */
+async function probe(u) {
+  let j; try { j = await (await fetch(u)).json(); } catch { /* 下面統一處理 */ }
+  if (j?.service !== 'jade-orders') throw Object.assign(new Error('endpoint'), { say: '這個網址沒有回應。請確認存取權是「所有人」，並且用的是最新部署的網址。' });
+  return j.card in CARD_STATE ? j.card : '';
+}
 function ordersView() {
   const on = !!store.orderEndpoint;
   main.innerHTML = `<h1>收單</h1><div class="state"><p>${on ? '已開通。訂單會寫進你的 Google 試算表，並寄信通知你。' : '還沒開通自動收單。完成下面步驟後，買家送出的訂單會自動寫進你的 Google 試算表，並寄信通知你。'}</p></div>
   <ol class="steps"><li>用你的 Google 帳號<a href="https://sheets.new" target="_blank" rel="noopener">開一份新的試算表</a>，取名「Jade 訂單」。</li><li>點上方選單「擴充功能」→「Apps Script」，把原本的內容全刪掉。</li><li><button class="link" type="button" id="code">複製收單程式</button>，貼進去後按儲存。</li><li>右上角「部署」→「新增部署作業」，類型選「網頁應用程式」；執行身分選「我」，誰可以存取選「所有人」，再按部署。</li><li>Google 會請你授權。出現「未經驗證」畫面時，點「進階」再繼續，這是你自己的程式。</li><li>複製「網頁應用程式網址」，貼到下面。</li></ol>
   <form id="of"><label for="ep"><span>網頁應用程式網址</span><input id="ep" type="url" value="${esc(store.orderEndpoint)}" placeholder="https://script.google.com/macros/s/…/exec"></label><p class="err" id="oerr" role="alert"></p><button class="btn">測試並儲存</button></form>
+  <h2 id="card">刷信用卡（PayPal）</h2><div class="state"><p>${CARD_STATE[store.card || ''] || CARD_STATE['']}</p></div>
+  <p>先完成上面的收單，再做這一段。買家會到 PayPal 的頁面刷卡，錢進你的 PayPal。台灣的 PayPal 帳戶收不到台灣買家的付款。</p>
+  <ol class="steps"><li>到 <a href="https://www.paypal.com/tw/business" target="_blank" rel="noopener">PayPal 申請商業帳戶</a>，完成身分驗證。</li><li>到 <a href="https://developer.paypal.com/dashboard/applications/sandbox" target="_blank" rel="noopener">PayPal Developer</a> 用同一個帳號登入，在 Sandbox 建立一個 App，會得到 Client ID 和 Secret。</li><li>回到 Apps Script，左邊齒輪「專案設定」→「指令碼屬性」，新增三個：<b data-raw>PAYPAL_CLIENT_ID</b>、<b data-raw>PAYPAL_SECRET</b>，還有 <b data-raw>PAYPAL_ENV</b> 填 <b data-raw>sandbox</b>。</li><li>按下面的「檢查刷卡設定」，再用 PayPal 給的測試帳號下一筆單，確認試算表的狀態變成「已刷卡付款」。</li><li>測試成功後，在 PayPal Developer 切到 Live 再建一個 App，把前兩個屬性換成 Live 的，<b data-raw>PAYPAL_ENV</b> 改成 <b data-raw>live</b>，再檢查一次，就會正式收款。</li></ol>
+  <p class="fine">Secret 等同收款帳戶的鑰匙，只能放在指令碼屬性，不要貼到這個網站、GitHub 或傳給別人。改過收單程式的話，要到「管理部署作業」選新版本再部署一次。</p>
+  <p style="margin-top:18px"><button class="btn" type="button" id="cc" ${on ? '' : 'disabled'}>檢查刷卡設定</button></p>
   <h2>還不想設定 Google？</h2><p>到「設定」填 LINE 連結或 Email，買家下單時會把訂單內容傳給你。買家的地址不會存在網站或 GitHub 上。</p>`;
   $('#code').onclick = async () => { try { const t = await (await fetch('apps-script/Code.gs')).text(); toast(await copyText(t) ? '已複製收單程式' : '無法自動複製，請到 GitHub 開啟 apps-script/Code.gs'); } catch { toast('讀不到程式，請重新整理再試'); } };
   $('#of').onsubmit = async e => { e.preventDefault(); const u = $('#ep').value.trim(); $('#oerr').textContent = '';
     if (u && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)) { $('#oerr').textContent = '網址應該是 https://script.google.com/macros/s/ 開頭、/exec 結尾'; return; }
     if (await busy($('#of .btn'), '測試中…', async () => {
-      if (u) { let j; try { j = await (await fetch(u)).json(); } catch { /* 下面統一處理 */ } if (j?.service !== 'jade-orders') throw Object.assign(new Error('endpoint'), { say: '這個網址沒有回應。請確認存取權是「所有人」，並且用的是最新部署的網址。' }); }
-      await publish(u ? '開通收單' : '關閉收單', { 'data/store.json': s => ({ ...s, orderEndpoint: u }) }); })) { toast(DONE); ordersView(); } };
+      const card = u ? await probe(u) : '';
+      await publish(u ? '開通收單' : '關閉收單', { 'data/store.json': s => ({ ...s, orderEndpoint: u, card }) }); })) { toast(DONE); ordersView(); } };
+  $('#cc').onclick = async e => { if (await busy(e.target, '檢查中…', async () => { const card = await probe(store.orderEndpoint); await publish('更新刷卡設定', { 'data/store.json': s => ({ ...s, card }) }); })) { toast(DONE); ordersView(); $('#card').scrollIntoView(); } };
 }
 
 /* ---------- 設定 ---------- */
@@ -163,8 +176,8 @@ function settingsView() {
   ${f('headingEn', '首頁大標（英文）', 'maxlength="40"')}
   <label for="s-intro"><span>首頁介紹</span><textarea id="s-intro" rows="3" maxlength="160">${esc(store.intro)}</textarea></label>
   <label for="s-introEn"><span>首頁介紹（英文）</span><textarea id="s-introEn" rows="3" maxlength="320">${esc(store.introEn)}</textarea></label>
-  <div class="two">${f('shippingFee', '運費（NT$）', 'type="number" inputmode="numeric" min="0" required')}${f('freeShippingOver', '滿多少免運（NT$）', 'type="number" inputmode="numeric" min="0" required', '填 0 代表不提供免運')}</div>
-  <label for="s-pay"><span>付款方式</span><input id="s-pay" required value="${esc(store.payments.join('、'))}"><small>用頓號分開。網站本身不收款，付款由你和買家完成。</small></label>
+  <div class="two">${f('shippingFee', '海外運費（美金 US$）', 'type="number" inputmode="decimal" min="0" step="0.01" required', '所有國家同一個價格')}${f('freeShippingOver', '滿多少免運（美金 US$）', 'type="number" inputmode="decimal" min="0" step="0.01" required', '填 0 代表不提供免運')}</div>
+  <label for="s-pay"><span>付款方式</span><input id="s-pay" required value="${esc(store.payments.join('、'))}"><small>用頓號分開，由你和買家自行完成付款。信用卡不用填在這裡，到「收單」開通。</small></label>
   <label for="s-bankInfo"><span>匯款資料（選填）</span><textarea id="s-bankInfo" rows="3" placeholder="銀行、分行、帳號、戶名">${esc(store.bankInfo)}</textarea><small>買家選銀行轉帳並完成下單後會看到。這段文字存在公開的 GitHub，任何人都查得到；不想公開就留空，改為個別通知。</small></label>
   <div class="two">${f('lineUrl', 'LINE 連結（選填）', 'type="url" placeholder="https://line.me/ti/p/…"', '會公開顯示在頁尾')}${f('email', 'Email（選填）', 'type="email"', '會公開顯示在頁尾')}</div>
   <button class="btn">儲存設定</button></form><p style="margin-top:36px"><button class="link" type="button" id="out">在這台裝置登出</button></p>`;

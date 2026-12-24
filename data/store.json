@@ -4,11 +4,12 @@
   "headingEn": "Crystal bracelets",
   "intro": "一顆一顆，都是會發光的小心情。挑幾串喜歡的放進小推車，我們寄到你家。選不出來？讓塔羅或生日幫你挑。",
   "introEn": "Little beads, big feelings. Pick the ones you love and we'll send them to your door. Can't decide? Let the tarot or your birthday choose.",
-  "shippingFee": 80,
-  "freeShippingOver": 3000,
-  "payments": ["銀行轉帳", "貨到付款"],
+  "shippingFee": 3,
+  "freeShippingOver": 95,
+  "payments": ["銀行轉帳"],
   "bankInfo": "",
   "orderEndpoint": "",
+  "card": "",
   "lineUrl": "",
   "email": ""
 }
